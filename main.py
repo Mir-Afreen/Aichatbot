@@ -22,3 +22,4 @@ while True:
     # Step 4: Exit condition
     if intent == "goodbye":
         break
+

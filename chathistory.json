@@ -1,0 +1,39 @@
+{
+    "1": {
+        "title": "Python basics",
+        "messages": [
+            {
+                "role": "user",
+                "content": "What is Python?"
+            },
+            {
+                "role": "assistant",
+                "content": "Python is a programming language."
+            }
+        ]
+    },
+    "2": {
+        "title": "hii",
+        "messages": [
+            {
+                "role": "user",
+                "content": "hii"
+            },
+            {
+                "role": "assistant",
+                "content": "Hello! How can I help you?"
+            },
+            {
+                "role": "user",
+                "content": "bye"
+            },
+            {
+                "role": "assistant",
+                "content": "Goodbye! Have a nice day."
+            }
+        ]
+    }
+  
+    
+       
+}
