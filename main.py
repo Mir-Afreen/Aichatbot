@@ -1,5 +1,4 @@
-from dataprocessing import data_preprocessing
-from intent import intents
+from dataprocessing import preprocess_text
 from chatbot import recognize_intent , generate_response
 
 
@@ -10,7 +9,7 @@ print("BOT: You can ask me about programming, AI and ML.")
 while True: 
     user= input('YOU : ')
      # Step 1: Preprocessing
-    tokens = data_preprocessing(user)
+    tokens = preprocess_text(user)
 
     # Step 2: Intent recognition
     intent = recognize_intent(tokens)
