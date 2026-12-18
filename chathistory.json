@@ -10,7 +10,14 @@
                 "role": "assistant",
                 "content": "Python is a programming language."
             }
-        ]
+        ],
+        "memory": {
+            "topic": null,
+            "user_name": null,
+            "user_level": null,
+            "last_intent": null,
+            "pending_question": null
+        }
     },
     "2": {
         "title": "hii",
@@ -31,9 +38,121 @@
                 "role": "assistant",
                 "content": "Goodbye! Have a nice day."
             }
-        ]
+        ],
+        "memory": {
+            "topic": null,
+            "user_name": null,
+            "user_level": null,
+            "last_intent": null,
+            "pending_question": null
+        }
+    },
+    "3": {
+        "title": "hii there",
+        "messages": [
+            {
+                "role": "user",
+                "content": "hii there"
+            },
+            {
+                "role": "assistant",
+                "content": "Hello! How can I help you?"
+            },
+            {
+                "role": "user",
+                "content": "i want to learn about python"
+            },
+            {
+                "role": "assistant",
+                "content": "Programming is a great skill to learn."
+            },
+            {
+                "role": "user",
+                "content": "yes python"
+            },
+            {
+                "role": "assistant",
+                "content": "You can build many applications using Python."
+            }
+        ],
+        "memory": {
+            "topic": null,
+            "user_name": null,
+            "user_level": null,
+            "last_intent": null,
+            "pending_question": null
+        }
+    },
+    "4": {
+        "title": "hii",
+        "messages": [
+            {
+                "role": "user",
+                "content": "hii"
+            },
+            {
+                "role": "assistant",
+                "content": "Hey! What's going on?"
+            },
+            {
+                "role": "user",
+                "content": "know about python"
+            },
+            {
+                "role": "assistant",
+                "content": "Python is a popular programming language."
+            },
+            {
+                "role": "user",
+                "content": "alright"
+            },
+            {
+                "role": "assistant",
+                "content": "I'm still learning. Can you ask something else?"
+            }
+        ],
+        "memory": {
+            "topic": null,
+            "user_name": null,
+            "user_level": null,
+            "last_intent": "unknown",
+            "pending_question": null
+        }
+    },
+    "5": {
+        "title": "hii",
+        "messages": [
+            {
+                "role": "user",
+                "content": "hii"
+            },
+            {
+                "role": "assistant",
+                "content": "Hello! How can I help you?"
+            },
+            {
+                "role": "user",
+                "content": "i want to learn python"
+            },
+            {
+                "role": "assistant",
+                "content": "Python is a popular programming language."
+            },
+            {
+                "role": "user",
+                "content": "yes"
+            },
+            {
+                "role": "assistant",
+                "content": "Sorry, I don't understand that."
+            }
+        ],
+        "memory": {
+            "topic": null,
+            "user_name": null,
+            "user_level": null,
+            "last_intent": "unknown",
+            "pending_question": null
+        }
     }
-  
-    
-       
 }

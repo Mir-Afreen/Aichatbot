@@ -250,7 +250,15 @@ else:
                 unsafe_allow_html=True
             )
 
+if "session_memory" not in st.session_state:
 
+    st.session_state.session_memory = {
+        "topic": None,
+        "user_name": None,
+        "user_level": None,
+        "last_intent": None,
+        "pending_question": None
+    }
 # ---------------- USER INPUT ----------------
 
 user_input = st.chat_input("Message...")
