@@ -37,26 +37,26 @@ Follow these rules:
 def generate_ai_response(messages):
 
     if not API_KEY:
-        raise ValueError(
-            "Gemini API key not found. Check your .env file."
-        )
+        raise ValueError("Gemini API key not found.")
 
     client = genai.Client(api_key=API_KEY)
 
     history = prepare_history(messages)
 
-    response = client.models.generate_content(
-
-        model=MODEL_NAME,
-
-        contents=history,
-
-        config=types.GenerateContentConfig(
-            system_instruction=system_instruction
+    try:
+        response = client.models.generate_content(
+            model=MODEL_NAME,
+            contents=history,
+            config=types.GenerateContentConfig(
+                system_instruction=system_instruction
+            )
         )
-    )
 
-    if not response.text:
-        raise ValueError("Gemini returned an empty response.")
+        if not response.text:
+            raise ValueError("Gemini returned an empty response.")
 
-    return response.text
+        return response.text
+
+    except Exception as error:
+        print("ACTUAL GEMINI ERROR:", repr(error))
+        raise

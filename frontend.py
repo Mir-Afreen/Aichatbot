@@ -1,14 +1,18 @@
 
 import streamlit as st
-import html
 
 from dataprocessing import preprocess_text
 from chatbot import recognize_intent, generate_response
+from intent import intents
+
 from storage import load_chats, save_chats
+from contextmanager import add_message
 from gemini_client import generate_ai_response
 
 
-# ---------------- PAGE CONFIGURATION ----------------
+# -----------------------------------------
+# 1. Streamlit Page Configuration
+# -----------------------------------------
 
 st.set_page_config(
     page_title="Neura Chatbot",
@@ -17,7 +21,109 @@ st.set_page_config(
 )
 
 
-# ---------------- SESSION STATE ----------------
+# -----------------------------------------
+# 2. Custom CSS
+# -----------------------------------------
+
+
+st.markdown("""
+<style>
+
+/* Main background */
+.stApp {
+    background-color: #102A43;
+    color: white;
+}
+
+/* Sidebar */
+[data-testid="stSidebar"] {
+    background-color: #1F4E79;
+}
+
+/* Chat message bubbles */
+[data-testid="stChatMessage"] {
+    background-color: #1F4E79;
+    border-radius: 14px;
+    padding: 15px;
+}
+
+/* CODE BLOCK BACKGROUND */
+[data-testid="stChatMessage"] pre {
+    background-color: #0B1929 !important;
+    border: 1px solid #3B82F6 !important;
+    border-radius: 10px !important;
+    padding: 16px !important;
+}
+
+/* CODE BLOCK TEXT */
+[data-testid="stChatMessage"] pre code {
+    color: #E2E8F0 !important;
+    background-color: transparent !important;
+}
+
+/* INLINE CODE */
+[data-testid="stChatMessage"] code {
+    background-color: #0B1929 !important;
+    color: #7DD3FC !important;
+    border-radius: 4px;
+    padding: 3px 5px;
+}
+
+/* Normal chat text */
+[data-testid="stChatMessage"] p,
+[data-testid="stChatMessage"] li {
+    color: #FFFFFF !important;
+}
+
+/* Chat input */
+.stChatInput textarea {
+    color: white !important;
+}
+/* Top and bottom areas - dark blue */
+[data-testid="stHeader"],
+[data-testid="stBottom"] {
+    background-color: #102A43 !important;
+}
+
+/* Main background */
+[data-testid="stAppViewContainer"] {
+    background-color: #102A43 !important;
+}
+/* Bottom area */
+[data-testid="stBottom"],
+[data-testid="stBottom"] > div,
+[data-testid="stBottom"] > div > div {
+    background-color: #102A43 !important;
+}
+
+/* Bottom chat input area */
+[data-testid="stChatInput"],
+[data-testid="stChatInput"] > div {
+    background-color: #102A43 !important;
+}
+/* Send button */
+/* Send button */
+[data-testid="stChatInput"] button {
+    background-color: #1F4E79 !important;
+    border: 1px solid #1F4E79 !important;
+    color: white !important;
+    border-radius: 8px !important;
+}
+
+/* Send button hover */
+[data-testid="stChatInput"] button:hover {
+    background-color: #3B82F6 !important;
+    border-color: #3B82F6 !important;
+}
+</style>
+""", unsafe_allow_html=True)
+
+
+
+
+# -----------------------------------------
+# 3. Initialize Session State
+# -----------------------------------------
 
 if "chats" not in st.session_state:
     st.session_state.chats = load_chats()
@@ -26,13 +132,22 @@ if "active_chat" not in st.session_state:
     st.session_state.active_chat = None
 
 if "chat_number" not in st.session_state:
+
+    existing_ids = [
+        int(chat_id)
+        for chat_id in st.session_state.chats
+        if str(chat_id).isdigit()
+    ]
+
     st.session_state.chat_number = max(
-        (int(chat_id) for chat_id in st.session_state.chats),
+        existing_ids,
         default=0
     )
 
 
-# ---------------- CREATE NEW CHAT ----------------
+# -----------------------------------------
+# 4. Create New Chat Function
+# -----------------------------------------
 
 def create_new_chat():
 
@@ -50,121 +165,23 @@ def create_new_chat():
     save_chats(st.session_state.chats)
 
 
-# ---------------- CUSTOM CSS ----------------
-
-st.markdown("""
-<style>
-
-.stApp {
-    background-color: #102A43;
-    color: #FFFFFF;
-}
-
-[data-testid="stSidebar"] {
-    background-color: #1F4E79;
-}
-
-h1, h2, h3, p, label, span {
-    color: #FFFFFF !important;
-}
-
-[data-testid="stSidebar"] button {
-    background-color: #1F4E79 !important;
-    color: #FFFFFF !important;
-    border: 1px solid #FFFFFF !important;
-    border-radius: 10px !important;
-}
-
-[data-testid="stSidebar"] button:hover {
-    background-color: #3B82F6 !important;
-}
-
-.user-message {
-    background-color: #3B82F6;
-    color: #FFFFFF;
-    padding: 12px 18px;
-    border-radius: 18px 18px 2px 18px;
-    margin: 8px 0 8px auto;
-    width: fit-content;
-    max-width: 75%;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-}
-
-.bot-message {
-    background-color: #1F4E79;
-    color: #FFFFFF;
-    padding: 12px 18px;
-    border-radius: 18px 18px 18px 2px;
-    margin: 8px auto 8px 0;
-    width: fit-content;
-    max-width: 75%;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-}
-
-div[data-testid="stChatInput"] {
-    background-color: #102A43 !important;
-    border: none !important;
-    box-shadow: none !important;
-}
-
-div[data-testid="stChatInput"] > div {
-    background-color: #1F4E79 !important;
-    border: 1px solid #3B82F6 !important;
-    border-radius: 18px !important;
-}
-
-div[data-testid="stChatInput"] textarea {
-    background-color: #1F4E79 !important;
-    color: #FFFFFF !important;
-    -webkit-text-fill-color: #FFFFFF !important;
-    caret-color: #FFFFFF !important;
-}
-
-div[data-testid="stChatInput"] textarea::placeholder {
-    color: #FFFFFF !important;
-    opacity: 0.8 !important;
-}
-
-div[data-testid="stChatInput"] button {
-    background-color: #3B82F6 !important;
-    color: #FFFFFF !important;
-    border-radius: 12px !important;
-}
-
-div[data-testid="stChatInput"] button:hover {
-    background-color: #1F4E79 !important;
-}
-
-[data-testid="stMain"] {
-    background-color: #102A43 !important;
-}
-
-[data-testid="stHeader"] {
-    background-color: #102A43 !important;
-}
-
-[data-testid="stBottom"] {
-    background-color: #102A43 !important;
-    background-image: none !important;
-}
-
-[data-testid="stBottom"] > div {
-    background-color: #102A43 !important;
-}
-
-</style>
-""", unsafe_allow_html=True)
-
-
-# ---------------- SIDEBAR ----------------
+# -----------------------------------------
+# 5. Sidebar
+# -----------------------------------------
 
 with st.sidebar:
 
-    st.title("💬 Neura")
+    st.title("🤖 Neura")
 
-    if st.button("＋ New Chat", use_container_width=True):
+    st.write("Your Friendly AI Assistant")
+
+    st.divider()
+
+    # New Chat Button
+    if st.button(
+        "＋ New Chat",
+        use_container_width=True
+    ):
 
         create_new_chat()
         st.rerun()
@@ -173,134 +190,161 @@ with st.sidebar:
 
     st.subheader("Chat History")
 
-    for chat_id, chat in reversed(
+    # Display Previous Conversations
+    for chat_id, chat_data in reversed(
         list(st.session_state.chats.items())
     ):
 
         if st.button(
-            f"💬 {chat['title']}",
+            chat_data.get("title", "New conversation"),
             key=f"chat_{chat_id}",
             use_container_width=True
         ):
 
-            st.session_state.active_chat = chat_id
+            st.session_state.active_chat = str(chat_id)
             st.rerun()
 
 
-# ---------------- MAIN CHAT SCREEN ----------------
-
-st.title("AI-chatbot Assistant")
+# -----------------------------------------
+# 6. Select Active Conversation
+# -----------------------------------------
 
 if st.session_state.active_chat is None:
 
-    st.markdown(
-        "<p style='color:#AAB2C5'>Start a new conversation!</p>",
-        unsafe_allow_html=True
-    )
+    if st.session_state.chats:
 
-else:
+        # Open the latest conversation
+        st.session_state.active_chat = str(
+            list(st.session_state.chats.keys())[-1]
+        )
 
-    active_id = st.session_state.active_chat
+    else:
 
-    current_chat = st.session_state.chats[active_id]
-
-    # Display previous messages
-
-    for message in current_chat["messages"]:
-
-        safe_content = html.escape(message["content"])
-
-        if message["role"] == "user":
-
-            st.markdown(
-                f'<div class="user-message">{safe_content}</div>',
-                unsafe_allow_html=True
-            )
-
-        else:
-
-            st.markdown(
-                f'<div class="bot-message">{safe_content}</div>',
-                unsafe_allow_html=True
-            )
+        create_new_chat()
 
 
-# ---------------- USER INPUT ----------------
+active_chat = st.session_state.active_chat
 
-user_input = st.chat_input("Message...")
+current_chat = st.session_state.chats[active_chat]
+
+messages = current_chat["messages"]
+
+
+# -----------------------------------------
+# 7. Main Chat Interface
+# -----------------------------------------
+
+st.title("🤖 Neura")
+
+st.caption("Your Friendly AI Learning Assistant")
+
+st.divider()
+
+
+# Display Previous Messages
+for message in messages:
+
+    role = message["role"]
+
+    if role == "user":
+        with st.chat_message("user"):
+            st.markdown(message["content"])
+
+    elif role == "assistant":
+        with st.chat_message("assistant", avatar="🤖"):
+            st.markdown(message["content"])
+
+
+# -----------------------------------------
+# 8. User Chat Input
+# -----------------------------------------
+
+user_input = st.chat_input("Ask Neura anything...")
+
 
 if user_input:
 
-    # Create a chat if no chat is selected
-    if st.session_state.active_chat is None:
-        create_new_chat()
+    user_input = user_input.strip()
 
-    active_id = st.session_state.active_chat
+    if user_input:
 
-    current_chat = st.session_state.chats[active_id]
+        # Set conversation title from first message
+        if not messages:
+            current_chat["title"] = user_input[:30]
 
-    # Set conversation title from first message
-    if len(current_chat["messages"]) == 0:
-        current_chat["title"] = user_input[:30]
+        # Save user message
+        add_message(messages, "user", user_input)
 
-    # Save user message
-    current_chat["messages"].append({
-        "role": "user",
-        "content": user_input
-    })
+        try:
 
-    # ---------------- INTENT RECOGNITION ----------------
+            # ---------------------------------
+            # Step 1: Preprocessing
+            # ---------------------------------
 
-    try:
+            tokens = preprocess_text(user_input)
 
-        # Step 1: NLTK preprocessing
-        tokens = preprocess_text(user_input)
 
-        # Step 2: Recognize intent
-        intent = recognize_intent(
-            tokens,
-            original_text=user_input
-        )
+            # ---------------------------------
+            # Step 2: Intent Recognition
+            # ---------------------------------
 
-        # Step 3: Choose response system
-
-        simple_intents = {
-            "greeting",
-            "goodbye",
-            "thanks",
-            "bot_identity",
-            "help",
-            "good_mood"
-        }
-
-        if intent in simple_intents:
-
-            # Rule-based response
-            reply = generate_response(intent)
-
-        else:
-
-            # Gemini response
-            reply = generate_ai_response(
-                current_chat["messages"]
+            intent = recognize_intent(
+                tokens,
+                original_text=user_input
             )
 
-    except Exception as error:
 
-        st.error(f"Something went wrong: {error}")
+            # ---------------------------------
+            # Step 3: Response Generation
+            # ---------------------------------
 
-        reply = (
-            "Sorry, I'm having trouble responding right now. "
-            "Please try again."
-        )
+            if intent in intents:
 
-    # ---------------- SAVE RESPONSE ----------------
+                # Known intent: Rule-based response
+                reply = generate_response(intent)
 
-    current_chat["messages"].append({
-        "role": "assistant",
-        "content": reply
-    })
+                response_source = "Rule-Based"
 
-    save_chats(st.session_state.chats)
+            else:
 
-    st.rerun()
+                # Unknown intent: Gemini response
+                reply = generate_ai_response(messages)
+
+                response_source = "Gemini"
+
+
+            # ---------------------------------
+            # Step 4: Save Assistant Response
+            # ---------------------------------
+
+            add_message(
+                messages,
+                "assistant",
+                reply
+            )
+
+
+            # ---------------------------------
+            # Step 5: Save Conversation
+            # ---------------------------------
+
+            save_chats(st.session_state.chats)
+
+
+            # Refresh Streamlit interface
+            st.rerun()
+
+
+        except Exception as error:
+
+            # Remove unanswered user message
+            messages.pop()
+
+            save_chats(st.session_state.chats)
+
+            st.error(
+                "Sorry, I'm having trouble responding right now. "
+                "Please try again."
+            )
+
+            print("NEURA ERROR:", repr(error))

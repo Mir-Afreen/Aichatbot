@@ -1,16 +1,19 @@
-from dataprocessing import preprocess_text
-from chatbot import recognize_intent , generate_response
 
+from dataprocessing import preprocess_text
+from chatbot import recognize_intent, generate_response
+
+from intent import intents
 from storage import load_chats, save_chats
 from contextmanager import add_message
 from gemini_client import generate_ai_response
 
 
-# Load existing conversations
+# ---------------------------------
+# 1. Load Existing Conversations
+# ---------------------------------
+
 chats = load_chats()
 
-
-# Create a new conversation if chat 1 doesn't exist
 chat_id = "1"
 
 if chat_id not in chats:
@@ -19,10 +22,26 @@ if chat_id not in chats:
         "messages": []
     }
 
-
-# Get messages from selected conversation
 messages = chats[chat_id]["messages"]
 
+
+# ---------------------------------
+# 2. Define Rule-Based Intents
+# ---------------------------------
+
+rule_based_intents = [
+    "greeting",
+    "goodbye",
+    "thanks",
+    "bot_identity",
+    "help",
+    "good_mood"
+]
+
+
+# ---------------------------------
+# 3. Welcome Message
+# ---------------------------------
 
 print("\n================================")
 print("       Welcome to NEURA")
@@ -31,6 +50,10 @@ print("================================")
 
 print("\nType 'exit' to end the conversation.\n")
 
+
+# ---------------------------------
+# 4. Main Chat Loop
+# ---------------------------------
 
 while True:
 
@@ -47,45 +70,55 @@ while True:
     add_message(messages, "user", user_message)
 
     try:
-        # Generate response using conversation history
-        reply = generate_ai_response(messages)
 
+        # Step 1: Preprocess user message
+        tokens = preprocess_text(user_message)
+
+        # Step 2: Recognize intent
+        intent = recognize_intent(
+            tokens,
+            original_text=user_message
+        )
+
+        print(f"\nDetected Intent: {intent}")
+
+        # Step 3: Check whether intent exists
+        if intent not in intents:
+            reply = generate_ai_response(messages)
+            print("Response Source: Gemini")
+
+        # Step 4: Generate rule-based response
+        elif intent in rule_based_intents:
+            reply = generate_response(intent)
+            print("Response Source: Rule-Based")
+
+        # Step 5: Generate AI response
+        else:
+            reply = generate_ai_response(messages)
+            print("Response Source: Gemini")
+
+        # Step 6: Display response
         print("\nNeura:", reply, "\n")
 
-        # Save assistant response
+        # Step 7: Save assistant response
         add_message(messages, "assistant", reply)
 
-        # Save updated conversation
+        # Step 8: Save conversation
         save_chats(chats)
 
     except Exception as error:
-        # Remove the unanswered user message from history
+
+        # Remove unanswered user message
         messages.pop()
 
         print("\nNeura: Sorry, something went wrong.")
         print("Error:", error, "\n")
 
 
-print("Conversation saved successfully!")
+# ---------------------------------
+# 5. Final Save
+# ---------------------------------
 
-# print("BOT: Hello! I am your rule-based chatbot.")
-# print("BOT: You can ask me about programming, AI and ML.")
+save_chats(chats)
 
-
-# while True: 
-#     user= input('YOU : ')
-#      # Step 1: Preprocessing
-#     tokens = preprocess_text(user)
-
-#     # Step 2: Intent recognition
-#     intent = recognize_intent(tokens)
-
-#     # Step 3: Response generation
-#     response = generate_response(intent)
-
-#     print("BOT:", response)
-
-#     # Step 4: Exit condition
-#     if intent == "goodbye":
-#         break
-
+print("\nConversation saved successfully!")

@@ -13,36 +13,10 @@
             {
                 "role": "user",
                 "content": "Explain Python functions"
-            }
-        ]
-    },
-    "2": {
-        "title": "hii",
-        "messages": [
+            },
             {
                 "role": "user",
                 "content": "hii"
-            },
-            {
-                "role": "assistant",
-                "content": "Hello! How can I help you?"
-            },
-            {
-                "role": "user",
-                "content": "bye"
-            },
-            {
-                "role": "assistant",
-                "content": "Goodbye! Have a nice day."
-            }
-        ]
-    },
-    "3": {
-        "title": "hii bot",
-        "messages": [
-            {
-                "role": "user",
-                "content": "hii bot"
             },
             {
                 "role": "assistant",
@@ -50,11 +24,40 @@
             },
             {
                 "role": "user",
-                "content": "how are you"
+                "content": "what is my name"
             },
             {
                 "role": "assistant",
-                "content": "Sorry, I don't understand that."
+                "content": "Hmm, you haven't told me your name yet! What would you like me to call you? \n\nAlso, would you still like to hear about Python functions, or did you have another question in mind? I'm here to help!"
+            },
+            {
+                "role": "user",
+                "content": "my name is afreen"
+            },
+            {
+                "role": "assistant",
+                "content": "It's wonderful to meet you, Afreen! \n\nNow, let's talk about **Python functions**. \n\nThink of a function in Python like a **recipe** or a **magic box**. \n\nImagine you love making strawberry milkshakes. Instead of writing down all the steps (get milk, add strawberries, turn on the blender, pour in a glass) every single time you want one, you just write the recipe down *once* and call it **\"make_shake\"**. Whenever you want a shake, you just say \"make_shake,\" and the machine does all the work!\n\nIn programming, a function is a block of reusable code that does a specific job. \n\n### Why do we use them?\n1. **Save Time:** You don't have to repeat the same code over and over.\n2. **Stay Organized:** They help break a big, messy problem into small, neat pieces.\n\n### A Simple Example:\nLet's make a function that greets someone by name:\n\n```python\ndef say_hello(name):\n    print(\"Hello, \" + name + \"!\")\n```\n\n* `def` tells Python: \"Hey, I am about to define a new function!\"\n* `say_hello` is the name of our function (our recipe name).\n* `(name)` is the ingredient we put in. \n\nIf we use our function like this:\n```python\nsay_hello(\"Afreen\")\n```\n\nPython will output:\n```text\nHello, Afreen!\n```\n\nPretty neat, right? Would you like to try making up your own function idea, Afreen, or does this make sense so far?"
+            }
+        ]
+    },
+    "2": {
+        "title": "hiii",
+        "messages": [
+            {
+                "role": "user",
+                "content": "hiii"
+            },
+            {
+                "role": "assistant",
+                "content": "Hi! Nice to meet you."
+            },
+            {
+                "role": "user",
+                "content": "hii"
+            },
+            {
+                "role": "assistant",
+                "content": "Hi! Nice to meet you."
             }
         ]
     }
